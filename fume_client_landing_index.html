@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FumeClient — Fast, Private Email</title>
+  <meta name="description" content="FumeClient — a fast, minimal, privacy-first email client." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f1226;
+      --panel: rgba(255,255,255,0.04);
+      --glass: rgba(255,255,255,0.06);
+      --muted: rgba(255,255,255,0.65);
+      --accent1: #9b8cff;
+      --accent2: #57e6ff;
+      --success: #31d28a;
+      --radius: 14px;
+      color-scheme: dark;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(155,140,255,0.12), transparent 8%),
+                  radial-gradient(1000px 500px at 90% 90%, rgba(87,230,255,0.06), transparent 6%),
+                  var(--bg);
+      color:#fff;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:48px;
+    }
+
+    .container{
+      max-width:1200px;
+      margin:0 auto;
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:32px;
+      align-items:start;
+    }
+
+    /* HERO */
+    .hero{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+      border-radius: var(--radius);
+      padding:40px;
+      box-shadow: 0 6px 30px rgba(2,6,23,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+      backdrop-filter: blur(8px) saturate(120%);
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+
+    .brand{
+      display:flex;gap:14px;align-items:center;margin-bottom:10px
+    }
+    .logo{
+      width:56px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+      background:linear-gradient(135deg,var(--accent1),var(--accent2));font-weight:800;font-family:'Space Grotesk',sans-serif;
+      box-shadow: 0 6px 18px rgba(86,68,139,0.18);
+    }
+    .brand h1{margin:0;font-size:20px}
+    .tag{color:var(--muted);font-size:13px;margin-top:4px}
+
+    .hero h2{font-family:'Space Grotesk';font-weight:600;margin:18px 0 8px;font-size:34px;letter-spacing:-0.02em}
+    .hero p{color:var(--muted);line-height:1.55;margin:0 0 22px}
+
+    .cta-row{display:flex;gap:12px;align-items:center}
+    .btn{padding:12px 16px;border-radius:12px;border:0;cursor:pointer;font-weight:600}
+    .btn-primary{background:linear-gradient(90deg,var(--accent1),var(--accent2));box-shadow:0 8px 30px rgba(86,68,139,0.18);color:#071229}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+
+    /* FEATURE CARDS */
+    .features{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:26px}
+    .card{background:var(--panel);padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.02);}
+    .card h3{margin:0 0 6px;font-size:15px}
+    .card p{margin:0;color:var(--muted);font-size:13px}
+
+    /* RIGHT PANEL (demo inbox) */
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);padding:18px;border-radius:16px;border:1px solid rgba(255,255,255,0.03);backdrop-filter:blur(6px)}
+    .panel .controls{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .search{flex:1;margin-right:10px;display:flex;align-items:center;background:var(--glass);padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,0.02)}
+    .search input{flex:1;background:transparent;border:0;outline:none;color:inherit;font-size:14px}
+
+    .inbox{max-height:480px;overflow:auto;padding-right:6px}
+    .msg{display:flex;gap:12px;padding:12px;border-radius:12px;margin-bottom:8px;align-items:flex-start;cursor:pointer;transition:transform .16s ease, background .12s}
+    .msg:hover{transform:translateY(-3px)}
+    .avatar{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700}
+    .meta{flex:1}
+    .meta h4{margin:0;font-size:15px}
+    .meta p{margin:6px 0 0;color:var(--muted);font-size:13px}
+    .time{font-size:12px;color:var(--muted)}
+
+    /* FOOTER / PRICING */
+    .pricing{display:flex;gap:12px;margin-top:20px}
+    .price-card{flex:1;padding:16px;border-radius:12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02)}
+    .price-card h4{margin:0 0 6px}
+    .small{font-size:13px;color:var(--muted)}
+
+    /* Signup modal */
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(1,2,5,0.6),rgba(1,2,5,0.7));backdrop-filter:blur(4px)}
+    .modal.open{display:flex}
+    .modal-card{width:420px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:18px;border-radius:14px;border:1px solid rgba(255,255,255,0.04)}
+    .field{display:flex;flex-direction:column;margin-bottom:10px}
+    .field label{font-size:13px;margin-bottom:6px}
+    .field input{padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    .note{font-size:12px;color:var(--muted)}
+
+    /* small screens */
+    @media (max-width:980px){
+      .container{grid-template-columns:1fr; padding:20px}
+      .panel{order:2}
+    }
+
+    /* micro animations */
+    .pulse{animation:pulse 3s infinite}
+    @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <main class="hero">
+      <div class="brand">
+        <div class="logo">FC</div>
+        <div>
+          <h1>FumeClient</h1>
+          <div class="tag">fast • private • delightful</div>
+        </div>
+      </div>
+
+      <h2>Inbox, reimagined — fast, clean, private.</h2>
+      <p>FumeClient is a modern email client focused on speed and privacy. Zero clutter, first-class keyboard shortcuts, encrypted sync options, and a tiny memory footprint. Built for people who love clean UX.</p>
+
+      <div class="cta-row">
+        <button class="btn btn-primary" id="openSignup">Get early access</button>
+        <button class="btn btn-ghost" id="tryDemo">Try demo inbox</button>
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+          <span class="small" style="color:var(--muted);font-size:13px">Theme</span>
+          <button class="btn" id="themeToggle">🌙</button>
+        </div>
+      </div>
+
+      <div class="features">
+        <div class="card">
+          <h3>Lightning fast</h3>
+          <p>Optimized rendering and local-first data handling so your inbox feels instantaneous.</p>
+        </div>
+        <div class="card">
+          <h3>Privacy-first</h3>
+          <p>End-to-end encryption support, ephemeral storage options, and no tracking pixels.</p>
+        </div>
+        <div class="card">
+          <h3>Minimal UI</h3>
+          <p>Thoughtful defaults, keyboard-friendly, and a calm interface that keeps you focused.</p>
+        </div>
+        <div class="card">
+          <h3>Integrations</h3>
+          <p>Connect to your calendar, tasks, and add secure aliases with a single click.</p>
+        </div>
+      </div>
+
+      <div class="pricing">
+        <div class="price-card">
+          <h4>Free</h4>
+          <div class="small">Basic features, 1 alias, community support</div>
+        </div>
+        <div class="price-card">
+          <h4>Pro — €4/mo</h4>
+          <div class="small">Custom domains, encryption key management, priority support</div>
+        </div>
+      </div>
+
+    </main>
+
+    <aside class="panel">
+      <div class="controls">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35"/><circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <input placeholder="Search mail..." id="searchInput">
+          </div>
+          <button class="btn btn-ghost" id="composeBtn">Compose</button>
+        </div>
+        <div class="small" id="status">Connected</div>
+      </div>
+
+      <div class="inbox" id="inbox">
+        <!-- messages generated by JS -->
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+        <div class="small">Showing <span id="count">0</span> messages</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost">Settings</button>
+          <button class="btn btn-ghost">Help</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Signup modal -->
+  <div class="modal" id="modal">
+    <div class="modal-card">
+      <h3 style="margin-top:0">Request early access</h3>
+      <p class="note">We'll send you a magic link — no password required.</p>
+      <div class="field">
+        <label for="email">Email address</label>
+        <input id="email" type="email" placeholder="you@fumeclient.cc">
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn btn-ghost" id="closeModal">Cancel</button>
+        <button class="btn btn-primary" id="submitEmail">Request</button>
+      </div>
+      <div id="modalNote" class="note" style="margin-top:10px;display:none"></div>
+    </div>
+  </div>
+
+  <script>
+    // Simple demo data
+    const messages = [
+      {from:'Security Alerts', subject:'New sign-in to your account', preview:'We detected a sign-in from a new device in Amsterdam...', time:'09:12'},
+      {from:'Alice', subject:'Re: Weekend plans', preview:'Sounds good — let\'s meet at 14:00 at the usual place', time:'08:47'},
+      {from:'GitHub', subject:'PR merged: feature/login', preview:'Your pull request was merged into main — great job!', time:'Yesterday'},
+      {from:'Fume Updates', subject:'FumeClient 0.7.2 — release notes', preview:'Performance improvements and bug fixes. Read more...', time:'Oct 1'},
+      {from:'Bob', subject:'Invoice Q3', preview:'Attached is the invoice for the third quarter...', time:'Sep 25'}
+    ];
+
+    const inboxEl = document.getElementById('inbox');
+    const countEl = document.getElementById('count');
+    const searchInput = document.getElementById('searchInput');
+
+    function renderInbox(filter = ''){
+      inboxEl.innerHTML = '';
+      const filtered = messages.filter(m=> (m.from + ' ' + m.subject + ' ' + m.preview).toLowerCase().includes(filter.toLowerCase()));
+      countEl.textContent = filtered.length;
+      filtered.forEach(m=>{
+        const el = document.createElement('div');
+        el.className = 'msg';
+        el.innerHTML = `
+          <div class="avatar" style="background:linear-gradient(135deg, ${randAccent()}, ${randAccent()}); color: rgba(2,6,23,0.95)">${m.from.split(' ').map(s=>s[0]).slice(0,2).join('')}</div>
+          <div class="meta">
+            <h4>${escapeHtml(m.from)} <span class="time">· ${escapeHtml(m.time)}</span></h4>
+            <p><strong>${escapeHtml(m.subject)}</strong> — ${escapeHtml(m.preview)}</p>
+          </div>
+        `;
+        el.addEventListener('click',()=>openMessage(m));
+        inboxEl.appendChild(el);
+      });
+    }
+
+    function randAccent(){
+      const acc = ["#9b8cff","#57e6ff","#ffab8a","#7ee7a6","#ffd36b"]; return acc[Math.floor(Math.random()*acc.length)];
+    }
+
+    function openMessage(m){
+      alert(`${m.subject}\n\nFrom: ${m.from}\n\n${m.preview}`);
+    }
+
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, (c)=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+
+    // search
+    searchInput.addEventListener('input', e=>renderInbox(e.target.value));
+
+    // demo buttons
+    document.getElementById('openSignup').addEventListener('click', ()=>document.getElementById('modal').classList.add('open'));
+    document.getElementById('closeModal').addEventListener('click', ()=>document.getElementById('modal').classList.remove('open'));
+
+    document.getElementById('submitEmail').addEventListener('click', ()=>{
+      const email = document.getElementById('email').value.trim();
+      const note = document.getElementById('modalNote');
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
+        note.style.display = 'block'; note.style.color = '#ff9aa2'; note.textContent = 'Please enter a valid email address.'; return;
+      }
+      // fake request
+      note.style.display = 'block'; note.style.color = 'var(--success)'; note.textContent = 'Thanks! Check your inbox for a magic link.';
+      setTimeout(()=>document.getElementById('modal').classList.remove('open'),1400);
+    });
+
+    document.getElementById('tryDemo').addEventListener('click', ()=>{
+      // scroll to panel in case on mobile
+      document.querySelector('.panel').scrollIntoView({behavior:'smooth'});
+      // tiny highlight
+      document.querySelector('.panel').classList.add('pulse');
+      setTimeout(()=>document.querySelector('.panel').classList.remove('pulse'),900);
+    });
+
+    // simple theme toggle (light/dark simulated)
+    const themeToggle = document.getElementById('themeToggle');
+    let light = false;
+    themeToggle.addEventListener('click', ()=>{
+      light = !light;
+      if(light){
+        document.documentElement.style.setProperty('--bg','#f6f7fb');
+        document.documentElement.style.setProperty('--panel','rgba(6,10,20,0.03)');
+        document.documentElement.style.setProperty('color-scheme','light');
+        themeToggle.textContent = '☀️';
+        document.body.style.color = '#071229';
+      } else {
+        document.documentElement.style.setProperty('--bg','#0f1226');
+        document.documentElement.style.setProperty('--panel','rgba(255,255,255,0.04)');
+        document.documentElement.style.setProperty('color-scheme','dark');
+        themeToggle.textContent = '🌙';
+        document.body.style.color = '';
+      }
+    });
+
+    // small helper: compose button
+    document.getElementById('composeBtn').addEventListener('click', ()=>{
+      const to = prompt('Compose — To:');
+      if(!to) return;
+      const subj = prompt('Subject:') || '(no subject)';
+      const body = prompt('Message body (demo):') || '';
+      alert('Pretend sending...\n\nTo: '+to+'\nSubject: '+subj+'\n\n'+body);
+    });
+
+    // initial render
+    renderInbox();
+
+  </script>
+</body>
+</html>
